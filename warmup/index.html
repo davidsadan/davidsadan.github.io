@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sender Warmup — Painel de Aquecimento</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Sender Warmup</h1>
+      <div class="sub">Aquecimento escalado de senders &amp; reputação no Postmaster</div>
+    </div>
+    <span class="demo-tag">dados de exemplo</span>
+  </header>
+
+  <main class="wrap">
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Senders ativos</div>
+        <div class="kpi-value" id="kpiSenders">–</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Volume (ontem)</div>
+        <div class="kpi-value" id="kpiVolume">–</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Reputação média</div>
+        <div class="kpi-value" id="kpiRep">–</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Reclamação spam</div>
+        <div class="kpi-value" id="kpiComplaint">–</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- Lista de senders -->
+      <section class="card">
+        <h2>Senders</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Sender</th><th>Status</th><th>Dia</th>
+              <th>Enviados</th><th>Abertura</th><th>Spam</th><th>Reputação</th>
+            </tr>
+          </thead>
+          <tbody id="senderRows"></tbody>
+        </table>
+      </section>
+
+      <!-- Detalhe / decisão do motor -->
+      <section class="card">
+        <h2 id="detailTitle">Detalhe do sender</h2>
+        <div class="detail-empty" id="detailEmpty">Selecione um sender na lista.</div>
+        <div id="detailBody" style="display:none">
+          <div class="detail-section">
+            <div class="label">Decisão do motor para amanhã</div>
+            <span class="decision" id="decisionBadge"></span>
+            <p class="decision-reason" id="decisionReason"></p>
+            <div class="decision-next">Volume sugerido: <b id="decisionNext"></b> e-mails</div>
+          </div>
+          <div class="detail-section">
+            <div class="label">Curva de ramp-up planejada</div>
+            <div id="curve"></div>
+          </div>
+          <div class="detail-section">
+            <div class="label">Janelas de envio sugeridas (amanhã)</div>
+            <ul class="windows" id="windowsList"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Projeto isolado em <code>/warmup</code> — não interfere no site principal.
+      Veja o <a href="README.md">README</a> para ligar ao backend real (SES + Postmaster).
+    </footer>
+  </main>
+
+  <script src="js/warmup.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
