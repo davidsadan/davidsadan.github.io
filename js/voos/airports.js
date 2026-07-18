@@ -183,3 +183,26 @@ window.AIRPORT_INDEX = (function () {
   window.AIRPORTS.forEach(function (a) { idx[a[0]] = a; });
   return idx;
 })();
+
+/*
+ * Grupos de cidade ("todos os aeroportos") — códigos de área metropolitana.
+ * Formato: [código, Cidade, País, [aeroportos membros]]
+ * Ao buscar por um desses códigos, o motor varre TODOS os aeroportos da lista.
+ * Só incluímos grupos cujo código não colide com um aeroporto da base.
+ */
+window.CITY_GROUPS = [
+  ["SAO", "São Paulo — todos os aeroportos", "Brasil", ["GRU", "CGH", "VCP"]],
+  ["RIO", "Rio de Janeiro — todos os aeroportos", "Brasil", ["GIG", "SDU"]],
+  ["NYC", "Nova York — todos os aeroportos", "EUA", ["JFK", "EWR", "LGA"]],
+  ["LON", "Londres — todos os aeroportos", "Reino Unido", ["LHR", "LGW", "STN", "LTN"]],
+  ["PAR", "Paris — todos os aeroportos", "França", ["CDG", "ORY"]],
+  ["BUE", "Buenos Aires — todos os aeroportos", "Argentina", ["EZE", "AEP"]],
+  ["TYO", "Tóquio — todos os aeroportos", "Japão", ["NRT", "HND"]],
+  ["BJS", "Pequim — todos os aeroportos", "China", ["PEK", "PKX"]]
+];
+
+window.CITY_GROUP_INDEX = (function () {
+  var idx = {};
+  window.CITY_GROUPS.forEach(function (g) { idx[g[0]] = g; });
+  return idx;
+})();

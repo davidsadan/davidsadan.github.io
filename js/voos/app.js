@@ -25,13 +25,16 @@
     box.style.display = "none";
     input.parentNode.appendChild(box);
 
+    // item: [code, cidade, país, isGroup(bool), membros?]
     function render(items) {
       if (!items.length) { box.style.display = "none"; return; }
       box.innerHTML = items.map(function (a) {
-        return '<div class="cv-ac-item" data-code="' + a[0] + '">' +
+        var badge = a[3]
+          ? '<span class="cv-ac-all">TODOS ' + (a[4] ? '(' + a[4].join(', ') + ')' : '') + '</span>'
+          : '<span class="cv-ac-country">' + a[2] + '</span>';
+        return '<div class="cv-ac-item' + (a[3] ? ' cv-ac-group' : '') + '" data-code="' + a[0] + '" data-label="' + a[1] + '">' +
           '<span class="cv-ac-code">' + a[0] + '</span> ' +
-          '<span class="cv-ac-city">' + a[1] + '</span> ' +
-          '<span class="cv-ac-country">' + a[2] + '</span></div>';
+          '<span class="cv-ac-city">' + a[1] + '</span> ' + badge + '</div>';
       }).join("");
       box.style.display = "block";
     }
@@ -39,19 +42,23 @@
     input.addEventListener("input", function () {
       var q = input.value.trim().toLowerCase();
       if (q.length < 2) { box.style.display = "none"; return; }
-      var matches = window.AIRPORTS.filter(function (a) {
+      // Grupos de cidade ("todos os aeroportos") aparecem primeiro.
+      var groups = (window.CITY_GROUPS || []).filter(function (g) {
+        return g[0].toLowerCase().indexOf(q) === 0 || g[1].toLowerCase().indexOf(q) !== -1;
+      }).map(function (g) { return [g[0], g[1], g[2], true, g[3]]; });
+      var airports = window.AIRPORTS.filter(function (a) {
         return a[0].toLowerCase().indexOf(q) === 0 ||
           a[1].toLowerCase().indexOf(q) !== -1 ||
           a[2].toLowerCase().indexOf(q) !== -1;
-      }).slice(0, 8);
-      render(matches);
+      }).map(function (a) { return [a[0], a[1], a[2], false]; });
+      render(groups.concat(airports).slice(0, 9));
     });
 
     box.addEventListener("mousedown", function (e) {
       var item = e.target.closest(".cv-ac-item");
       if (!item) return;
       var code = item.getAttribute("data-code");
-      input.value = code + " — " + E.airportName(code);
+      input.value = code + " — " + item.getAttribute("data-label");
       input.setAttribute("data-code", code);
       box.style.display = "none";
     });
@@ -178,12 +185,15 @@
         dates.push(shiftDate(leg.date, d));
       }
     }
-    var origins = [leg.from];
-    var dests = [leg.to];
+    // Expande grupos de cidade ("todos os aeroportos") em seus membros.
+    var origins = E.expandCode(leg.from);
+    var dests = E.expandCode(leg.to);
     if (opts.flexAirports) {
-      origins = origins.concat(E.nearbyAirports(leg.from));
-      dests = dests.concat(E.nearbyAirports(leg.to));
+      origins.slice().forEach(function (o) { origins = origins.concat(E.nearbyAirports(o)); });
+      dests.slice().forEach(function (t) { dests = dests.concat(E.nearbyAirports(t)); });
     }
+    origins = uniq(origins);
+    dests = uniq(dests);
 
     var usingProxy = !!E.getApiBase();
 
@@ -256,6 +266,11 @@
     var p = iso.split("-");
     return p[2] + "/" + p[1] + "/" + p[0];
   }
+  function uniq(arr) {
+    var seen = {}, out = [];
+    arr.forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } });
+    return out;
+  }
 
   // ---------------- Renderização ----------------
   var KIND_META = {
@@ -291,6 +306,12 @@
     var perPax = opts.adults > 1 ? '<div class="cv-perpax">' + money(o.price, o.currency) + ' / pessoa</div>' : '';
     var total = o.price * (opts.adults || 1);
 
+    // Links para a tela real de voos nos sites/companhias.
+    var links = E.bookingLinks(o, opts);
+    var othersHtml = links.others.map(function (l) {
+      return '<a class="cv-link-other" href="' + l.url + '" target="_blank" rel="noopener">' + l.label + '</a>';
+    }).join('');
+
     return '<div class="cv-card ' + (isBest ? 'cv-card-best' : '') + '">' +
       '<div class="cv-card-main">' +
         '<div class="cv-card-left">' +
@@ -304,10 +325,15 @@
         '</div>' +
         '<div class="cv-card-right">' +
           '<div class="cv-price">' + money(total, o.currency) + '</div>' + perPax +
-          '<button class="btn btn-primary btn-sm cv-detail-btn">Detalhes</button>' +
+          '<a class="btn btn-primary btn-sm cv-book-btn" href="' + links.primary.url + '" target="_blank" rel="noopener">' + links.primary.label + '</a>' +
+          '<button class="btn btn-default btn-sm cv-detail-btn">Detalhes</button>' +
         '</div>' +
       '</div>' +
-      '<div class="cv-card-detail" style="display:none">' + segHtml + warns + '</div>' +
+      '<div class="cv-card-detail" style="display:none">' + segHtml + warns +
+        '<div class="cv-links"><span class="cv-links-label">Ver nos sites:</span> ' +
+          '<a class="cv-link-other cv-link-primary" href="' + links.primary.url + '" target="_blank" rel="noopener">' + links.primary.label + '</a>' +
+          othersHtml + '</div>' +
+      '</div>' +
     '</div>';
   }
 
@@ -337,7 +363,7 @@
     var cheapestVisible = visible[0] || null;
 
     var head = '<div class="cv-leg-head">' +
-      '<h3>' + leg.from + ' → ' + leg.to + ' <small>' + formatBR(leg.date) + '</small></h3>' +
+      '<h3>' + E.labelOf(leg.from) + ' <span class="cv-arrow">→</span> ' + E.labelOf(leg.to) + ' <small>' + formatBR(leg.date) + '</small></h3>' +
       '<span class="cv-count">' + visible.length + ' de ' + allOffers.length + ' opções</span></div>';
 
     var savings = "";

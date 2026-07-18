@@ -41,6 +41,22 @@
     return a ? a[5] : null;
   }
 
+  // Expande um código: se for grupo de cidade ("todos os aeroportos"),
+  // devolve todos os membros; senão devolve o próprio código.
+  function expandCode(code) {
+    var g = window.CITY_GROUP_INDEX && window.CITY_GROUP_INDEX[code];
+    if (g) return g[3].slice();
+    return [code];
+  }
+
+  // Rótulo amigável para exibir (cidade do grupo, nome do aeroporto ou o código).
+  function labelOf(code) {
+    var g = window.CITY_GROUP_INDEX && window.CITY_GROUP_INDEX[code];
+    if (g) return code + " (" + g[1] + ")";
+    var a = window.AIRPORT_INDEX[code];
+    return a ? code + " — " + a[1] : code;
+  }
+
   // Aeroportos "próximos" (mesmo país, dentro de ~120 km) — usados
   // na estratégia de aeroportos flexíveis.
   function nearbyAirports(iata, maxKm) {
@@ -377,10 +393,61 @@
     return Math.round((b - a) / 86400000);
   }
 
+  /*
+   * Gera links para a TELA REAL de voos nos sites/companhias, para o trecho
+   * e data da oferta. Funcionam mesmo no modo demonstração — é onde você vê
+   * o preço real. Se a oferta veio de uma API (proxy) com deep_link, ele vira
+   * o link principal.
+   */
+  function bookingLinks(o, opts) {
+    opts = opts || {};
+    var adults = opts.adults || 1;
+    var from = o.segments[0].from;
+    var lastTo = o.segments[o.segments.length - 1].to;
+    var date = o.date;
+    var yy = date.slice(2, 4), mm = date.slice(5, 7), dd = date.slice(8, 10);
+    var sky = yy + mm + dd;
+
+    var gf = "https://www.google.com/travel/flights?q=" +
+      encodeURIComponent("Flights from " + from + " to " + lastTo + " on " + date + " for " + adults + " adults");
+    var kiwi = "https://www.kiwi.com/en/search/results/" + from + "/" + lastTo + "/" + date;
+    var skyscanner = "https://www.skyscanner.net/transport/flights/" +
+      from.toLowerCase() + "/" + lastTo.toLowerCase() + "/" + sky + "/";
+
+    var others = [];
+    var primary;
+
+    if (o.deepLink) {
+      // Oferta real vinda do provedor: link direto para a reserva.
+      primary = { label: "Ver oferta ✈", url: o.deepLink };
+      others.push({ label: "Google Flights", url: gf });
+      others.push({ label: "Kiwi", url: kiwi });
+    } else if (o.kind === "hidden" && o.hiddenBeyond) {
+      // Cidade oculta: Skiplagged é o site especializado (compra até "beyond",
+      // desembarca no destino real, que é a escala).
+      var skip = "https://skiplagged.com/flights/" + from + "/" + o.hiddenBeyond + "/" + date;
+      primary = { label: "Ver no Skiplagged ✈", url: skip };
+      others.push({ label: "Google Flights (rota normal)", url: gf });
+    } else if (o.kind === "self") {
+      // Self-transfer / virtual interlining: a Kiwi combina as companhias.
+      primary = { label: "Ver na Kiwi ✈", url: kiwi };
+      others.push({ label: "Google Flights", url: gf });
+      others.push({ label: "Skyscanner", url: skyscanner });
+    } else {
+      primary = { label: "Ver voos ✈", url: gf };
+      others.push({ label: "Kiwi", url: kiwi });
+      others.push({ label: "Skyscanner", url: skyscanner });
+    }
+    return { primary: primary, others: others };
+  }
+
   window.CacaVoo = {
     distanceKm: distanceKm,
     airportName: airportName,
     airportCountry: airportCountry,
+    expandCode: expandCode,
+    labelOf: labelOf,
+    bookingLinks: bookingLinks,
     nearbyAirports: nearbyAirports,
     minutesToHhmm: minutesToHhmm,
     generateLegOffers: generateLegOffers,
