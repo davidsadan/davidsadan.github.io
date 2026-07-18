@@ -311,27 +311,116 @@
     '</div>';
   }
 
-  function renderLegResults(container, leg, offers, opts) {
-    var cheapest = offers[0] || null;
+  // Estado da última busca + controles de ordenação/filtro (re-render sem re-buscar)
+  var lastByLeg = null, lastOpts = null;
+  var ctrl = { sort: "price", kinds: null, maxStops: 9 };
+
+  function sortOffers(offers) {
+    var arr = offers.slice();
+    if (ctrl.sort === "duration") arr.sort(function (a, b) { return a.durationMin - b.durationMin || a.price - b.price; });
+    else if (ctrl.sort === "stops") arr.sort(function (a, b) { return a.stops - b.stops || a.price - b.price; });
+    else arr.sort(function (a, b) { return a.price - b.price; });
+    return arr;
+  }
+  function filterOffers(offers) {
+    return offers.filter(function (o) {
+      if (ctrl.kinds && ctrl.kinds.indexOf(o.kind) === -1) return false;
+      if (o.stops > ctrl.maxStops) return false;
+      return true;
+    });
+  }
+
+  function renderLegResults(container, leg, allOffers, opts) {
+    // referência de economia usa SEMPRE o conjunto completo (não o filtrado)
+    var cheapestAll = allOffers[0] || null;
+    var visible = sortOffers(filterOffers(allOffers));
+    var cheapestVisible = visible[0] || null;
+
     var head = '<div class="cv-leg-head">' +
       '<h3>' + leg.from + ' → ' + leg.to + ' <small>' + formatBR(leg.date) + '</small></h3>' +
-      '<span class="cv-count">' + offers.length + ' opções</span></div>';
+      '<span class="cv-count">' + visible.length + ' de ' + allOffers.length + ' opções</span></div>';
+
     var savings = "";
-    var directs = offers.filter(function (o) { return o.kind === "direto"; });
-    if (directs.length && cheapest && cheapest.kind !== "direto") {
+    var directs = allOffers.filter(function (o) { return o.kind === "direto"; });
+    if (directs.length && cheapestAll && cheapestAll.kind !== "direto") {
       var cheapDirect = directs.reduce(function (m, o) { return o.price < m.price ? o : m; });
-      var econ = cheapDirect.price - cheapest.price;
+      var econ = cheapDirect.price - cheapestAll.price;
       if (econ > 0) {
-        savings = '<div class="cv-savings">💰 A opção mais barata (' + (KIND_META[cheapest.kind] || {}).label +
+        savings = '<div class="cv-savings">💰 A opção mais barata (' + (KIND_META[cheapestAll.kind] || {}).label +
           ') economiza <b>' + money(econ * (opts.adults || 1), opts.currency) +
           '</b> vs. o direto mais barato que a companhia mostraria.</div>';
       }
     }
-    var cards = offers.slice(0, 40).map(function (o) { return offerCard(o, opts, cheapest); }).join('');
+
+    var cards = visible.length
+      ? visible.slice(0, 40).map(function (o) { return offerCard(o, opts, cheapestVisible); }).join('')
+      : '<div class="alert alert-warning" style="margin:0">Nenhuma opção com os filtros atuais. Afrouxe os filtros acima.</div>';
     var block = document.createElement("div");
     block.className = "cv-leg-block";
     block.innerHTML = head + savings + '<div class="cv-cards">' + cards + '</div>';
     container.appendChild(block);
+  }
+
+  // Barra de ordenação/filtros — construída uma vez por busca; seus eventos
+  // só re-renderizam os blocos (sem refazer a busca).
+  function buildToolbar(byLeg) {
+    var present = {};
+    byLeg.forEach(function (r) { r.offers.forEach(function (o) { present[o.kind] = 1; }); });
+    var kindChecks = Object.keys(KIND_META).filter(function (k) { return present[k]; }).map(function (k) {
+      return '<label class="cv-filter-chk"><input type="checkbox" class="cv-fk" value="' + k + '" checked> ' +
+        KIND_META[k].label + '</label>';
+    }).join('');
+
+    return '<div class="cv-toolbar">' +
+      '<div class="cv-tb-group"><span class="cv-tb-label">Ordenar:</span> ' +
+        '<select id="cv-sort" class="form-control input-sm">' +
+          '<option value="price">Menor preço</option>' +
+          '<option value="duration">Menor duração</option>' +
+          '<option value="stops">Menos escalas</option>' +
+        '</select></div>' +
+      '<div class="cv-tb-group"><span class="cv-tb-label">Máx. escalas:</span> ' +
+        '<select id="cv-maxstops" class="form-control input-sm">' +
+          '<option value="9">Sem limite</option>' +
+          '<option value="0">Direto</option>' +
+          '<option value="1">Até 1</option>' +
+          '<option value="2">Até 2</option>' +
+        '</select></div>' +
+      '<div class="cv-tb-group cv-tb-kinds"><span class="cv-tb-label">Tipos:</span> ' + kindChecks + '</div>' +
+    '</div>';
+  }
+
+  function readToolbar() {
+    var sortEl = $("#cv-sort"); if (sortEl) ctrl.sort = sortEl.value;
+    var msEl = $("#cv-maxstops"); if (msEl) ctrl.maxStops = parseInt(msEl.value, 10);
+    var checked = $all(".cv-fk").filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    ctrl.kinds = checked.length === $all(".cv-fk").length ? null : checked;
+  }
+
+  // Renderiza os blocos de resultado a partir do estado guardado.
+  function renderResultBlocks() {
+    if (!lastByLeg) return;
+    var wrap = $("#cv-legblocks");
+    wrap.innerHTML = "";
+    var grandTotal = 0, ok = true;
+    lastByLeg.forEach(function (r) {
+      renderLegResults(wrap, r.leg, r.offers, lastOpts);
+      var vis = sortOffers(filterOffers(r.offers));
+      if (vis[0]) grandTotal += vis[0].price * (lastOpts.adults || 1);
+      else ok = false;
+    });
+    if (lastByLeg.length > 1 && ok) {
+      var summary = document.createElement("div");
+      summary.className = "cv-grandtotal";
+      summary.innerHTML = 'Somando a opção mais barata visível de cada trecho: <b>' + money(grandTotal, lastOpts.currency) + '</b>' +
+        (lastOpts.adults > 1 ? ' (' + lastOpts.adults + ' passageiros)' : '');
+      wrap.appendChild(summary);
+    }
+    $all(".cv-detail-btn", wrap).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var det = $(".cv-card-detail", btn.closest(".cv-card"));
+        det.style.display = det.style.display === "none" ? "block" : "none";
+      });
+    });
   }
 
   // ---------------- Execução da busca ----------------
@@ -353,28 +442,23 @@
     });
 
     Promise.all(promises).then(function (byLeg) {
+      lastByLeg = byLeg;
+      lastOpts = opts;
+      ctrl = { sort: "price", kinds: null, maxStops: opts.directOnly ? 0 : 9 };
+
       out.innerHTML = '<div class="cv-results-top">' + modeBadge +
-        '<div class="cv-legend">Estratégias ativas: ' + activeStrategiesText(opts) + '</div></div>';
-      var grandTotal = 0, ok = true;
-      byLeg.forEach(function (r) {
-        renderLegResults(out, r.leg, r.offers, opts);
-        if (r.offers[0]) grandTotal += r.offers[0].price * (opts.adults || 1);
-        else ok = false;
-      });
-      if (legs.length > 1 && ok) {
-        var summary = document.createElement("div");
-        summary.className = "cv-grandtotal";
-        summary.innerHTML = 'Somando a opção mais barata de cada trecho: <b>' + money(grandTotal, opts.currency) + '</b>' +
-          (opts.adults > 1 ? ' (' + opts.adults + ' passageiros)' : '');
-        out.appendChild(summary);
-      }
-      // liga botões de detalhe
-      $all(".cv-detail-btn", out).forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var det = $(".cv-card-detail", btn.closest(".cv-card"));
-          det.style.display = det.style.display === "none" ? "block" : "none";
-        });
-      });
+        '<div class="cv-legend">Estratégias ativas: ' + activeStrategiesText(opts) + '</div></div>' +
+        buildToolbar(byLeg) +
+        '<div id="cv-legblocks"></div>';
+
+      // eventos da barra: re-renderizam sem re-buscar
+      var reRender = function () { readToolbar(); renderResultBlocks(); };
+      $("#cv-sort").addEventListener("change", reRender);
+      $("#cv-maxstops").addEventListener("change", reRender);
+      if (opts.directOnly) $("#cv-maxstops").value = "0";
+      $all(".cv-fk").forEach(function (c) { c.addEventListener("change", reRender); });
+
+      renderResultBlocks();
     });
   }
 

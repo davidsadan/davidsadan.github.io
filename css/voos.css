@@ -81,6 +81,16 @@ body.cv-body {
 .cv-searching { color: #fff; font-size: 18px; padding: 20px 0; }
 .cv-results-top { color: #e2e8f0; margin-bottom: 12px; }
 .cv-legend { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+/* barra de ordenação/filtros */
+.cv-toolbar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; }
+.cv-tb-group { display: flex; align-items: center; gap: 6px; }
+.cv-tb-group select { display: inline-block; width: auto; }
+.cv-tb-label { color: #cbd5e1; font-size: 13px; font-weight: 600; }
+.cv-tb-kinds { flex-wrap: wrap; }
+.cv-filter-chk { color: #e2e8f0; font-weight: 500; font-size: 13px; margin: 0 0 0 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+
 .cv-leg-block { margin-bottom: 26px; }
 .cv-leg-head { display: flex; align-items: baseline; justify-content: space-between; color: #fff; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.15); padding-bottom: 6px; }
 .cv-leg-head h3 { margin: 0; font-weight: 700; }
