@@ -1,0 +1,16 @@
+{
+  "name": "cacavoo-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Proxy serverless (Cloudflare Worker) que guarda a chave da API de voos, libera CORS e normaliza a resposta para o CaçaVoo.",
+  "scripts": {
+    "login": "wrangler login",
+    "set-key:tequila": "wrangler secret put TEQUILA_API_KEY",
+    "set-key:travelpayouts": "wrangler secret put TRAVELPAYOUTS_TOKEN",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
