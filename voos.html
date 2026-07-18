@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CaçaVoo — Buscador de passagens de baixo custo</title>
+
+    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/voos.css" rel="stylesheet">
+  </head>
+  <body class="cv-body">
+
+    <nav class="navbar navbar-default">
+      <div class="container-fluid">
+        <div class="navbar-header">
+          <a class="navbar-brand" href="index.html">Fábrica de Festas</a>
+        </div>
+        <ul class="nav navbar-nav">
+          <li class="active"><a href="voos.html">✈ CaçaVoo</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="cv-hero">
+        <h1><span class="cv-plane">✈</span>CaçaVoo</h1>
+        <p class="cv-sub">
+          Busca minuciosa de passagens de baixo custo — inclusive as tarifas que as companhias
+          não têm interesse em te mostrar. Combina rotas do mundo todo, trechos, viagem direta e
+          brechas de tarifa (cidade oculta, self-transfer, split ticket e datas/aeroportos flexíveis).
+        </p>
+      </div>
+
+      <!-- ==================== FORMULÁRIO ==================== -->
+      <div class="cv-panel">
+        <div class="cv-trip-types">
+          <label><input type="radio" name="cv-trip" value="oneway" checked> Só ida</label>
+          <label><input type="radio" name="cv-trip" value="roundtrip"> Ida e volta</label>
+          <label><input type="radio" name="cv-trip" value="multi"> Multitrechos</label>
+        </div>
+
+        <div id="cv-legs"></div>
+
+        <div id="cv-return-wrap" style="display:none">
+          <div class="row">
+            <div class="col-sm-2 cv-field">
+              <label>Data de volta</label>
+              <input type="date" class="form-control" id="cv-return-date">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-default" id="cv-add-leg" style="display:none">+ Adicionar trecho</button>
+
+        <!-- Opções / estratégias -->
+        <div class="cv-options">
+          <h4>Estratégias de garimpo de tarifa</h4>
+          <label class="cv-opt cv-hunt"><input type="checkbox" id="opt-hunt"> 🎯 MODO CAÇA (liga tudo)</label>
+          <br>
+          <label class="cv-opt"><input type="checkbox" id="opt-hidden"> Cidade oculta (hidden-city)</label>
+          <label class="cv-opt"><input type="checkbox" id="opt-self"> Self-transfer / virtual interlining</label>
+          <label class="cv-opt"><input type="checkbox" id="opt-split"> Split ticketing</label>
+          <label class="cv-opt"><input type="checkbox" id="opt-flex"> Datas flexíveis ±
+            <input type="number" id="opt-flex-days" class="form-control input-sm cv-flex-days" value="3" min="1" max="7"> dias</label>
+          <label class="cv-opt"><input type="checkbox" id="opt-nearby"> Aeroportos próximos</label>
+          <label class="cv-opt"><input type="checkbox" id="opt-direct"> Só voos diretos</label>
+        </div>
+
+        <!-- Passageiros / cabine / moeda -->
+        <div class="cv-controls-row">
+          <div class="cv-field">
+            <label>Passageiros</label>
+            <input type="number" id="cv-adults" class="form-control" value="1" min="1" max="9">
+          </div>
+          <div class="cv-field">
+            <label>Cabine</label>
+            <select id="cv-cabin" class="form-control">
+              <option value="economy">Econômica</option>
+              <option value="premium">Premium</option>
+              <option value="business">Executiva</option>
+              <option value="first">Primeira</option>
+            </select>
+          </div>
+          <div class="cv-field">
+            <label>Moeda</label>
+            <select id="cv-currency" class="form-control">
+              <option value="BRL">R$ (BRL)</option>
+              <option value="USD">US$ (USD)</option>
+              <option value="EUR">€ (EUR)</option>
+              <option value="GBP">£ (GBP)</option>
+            </select>
+          </div>
+          <div class="cv-field" style="flex:1"></div>
+          <div class="cv-field">
+            <label>&nbsp;</label><br>
+            <button type="button" class="btn btn-primary" id="cv-search-btn">🔎 Buscar passagens</button>
+          </div>
+        </div>
+
+        <!-- data "hoje" usada para curva de antecedência (preenchida via JS) -->
+        <input type="hidden" id="cv-today">
+
+        <!-- Configuração do proxy / API real -->
+        <details class="cv-api-box">
+          <summary>⚙ Conectar preços reais (proxy da API)</summary>
+          <div class="cv-api-inner">
+            <p style="color:#475569;font-size:13px;">
+              O GitHub Pages só serve arquivos estáticos. Para preços reais, faça o deploy do
+              proxy em <code>api/</code> (Cloudflare Worker) com sua chave de um provedor
+              (Kiwi/Tequila, Amadeus ou Travelpayouts) e cole a URL aqui. Sem isso, o CaçaVoo
+              roda em <b>modo demonstração</b> com dados simulados realistas.
+            </p>
+            <div class="row">
+              <div class="col-sm-8 cv-field">
+                <label>URL do proxy</label>
+                <input type="text" id="cv-api-base" class="form-control" placeholder="https://seu-worker.workers.dev">
+              </div>
+              <div class="col-sm-4 cv-field">
+                <label>&nbsp;</label><br>
+                <button type="button" class="btn btn-success" id="cv-api-save">Salvar</button>
+                <button type="button" class="btn btn-default" id="cv-api-clear">Limpar</button>
+              </div>
+            </div>
+            <div id="cv-api-status" style="margin-top:8px"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ==================== RESULTADOS ==================== -->
+      <div id="cv-results"></div>
+
+      <p class="cv-disclaimer">
+        <b>Aviso importante:</b> as estratégias de <i>cidade oculta</i>, <i>self-transfer</i> e
+        <i>split ticketing</i> existem de verdade e podem economizar muito, mas têm regras e riscos:
+        cidade oculta normalmente exige só bagagem de mão, invalida o restante do bilhete e não permite
+        trechos de volta; self-transfer coloca o risco da conexão perdida por sua conta. Confira sempre
+        as regras da tarifa antes de comprar. O <b>modo demonstração</b> usa preços simulados apenas para
+        ilustrar o funcionamento — os valores não são reais até você conectar um provedor.
+        Detalhes de arquitetura e deploy em <a href="https://github.com/davidsadan/davidsadan.github.io/blob/master/VOOS.md">VOOS.md</a>.
+      </p>
+    </div>
+
+    <script src="js/jquery-2.1.1.min.js"></script>
+    <script src="js/sweetalert.min.js"></script>
+    <script src="js/voos/airports.js"></script>
+    <script src="js/voos/engine.js"></script>
+    <script src="js/voos/app.js"></script>
+  </body>
+</html>

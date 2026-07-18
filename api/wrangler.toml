@@ -1,0 +1,13 @@
+name = "cacavoo-proxy"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Deploy:
+#   npm i -g wrangler
+#   wrangler secret put TEQUILA_API_KEY        # ou TRAVELPAYOUTS_TOKEN
+#   wrangler deploy
+#
+# Depois copie a URL https://cacavoo-proxy.<sua-conta>.workers.dev
+# e cole no CaçaVoo em "⚙ Conectar preços reais (proxy da API)".
+#
+# Os secrets NÃO ficam neste arquivo — são gravados via `wrangler secret put`.

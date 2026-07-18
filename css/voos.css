@@ -1,0 +1,135 @@
+/* CaçaVoo — estilos do buscador de passagens */
+:root {
+  --cv-bg: #0f172a;
+  --cv-card: #ffffff;
+  --cv-primary: #0b6efd;
+  --cv-accent: #16a34a;
+  --cv-danger: #dc2626;
+}
+
+body.cv-body {
+  background: linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0b3b5e 100%) fixed;
+  color: #0f172a;
+}
+
+.cv-hero {
+  color: #fff;
+  padding: 34px 0 10px;
+}
+.cv-hero h1 { font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+.cv-hero .cv-sub { color: #cbd5e1; font-size: 16px; max-width: 780px; }
+.cv-hero .cv-plane { font-size: 34px; margin-right: 8px; }
+
+.cv-panel {
+  background: var(--cv-card);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.28);
+  margin-bottom: 22px;
+}
+
+.cv-trip-types { margin-bottom: 14px; }
+.cv-trip-types label {
+  display: inline-block; margin-right: 16px; font-weight: 600; cursor: pointer;
+}
+
+.cv-leg { align-items: flex-end; margin-bottom: 8px; position: relative; }
+.cv-field label { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; margin-bottom: 3px; }
+.cv-swap-col { text-align: center; padding-bottom: 2px; }
+.cv-swap { margin-top: 20px; }
+.cv-rm { width: 100%; font-weight: 700; }
+
+/* autocomplete */
+.cv-field { position: relative; }
+.cv-ac-box {
+  position: absolute; z-index: 30; top: 100%; left: 15px; right: 15px;
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); max-height: 280px; overflow-y: auto;
+}
+.cv-ac-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+.cv-ac-item:hover { background: #eff6ff; }
+.cv-ac-code { font-weight: 800; color: var(--cv-primary); }
+.cv-ac-city { font-weight: 600; }
+.cv-ac-country { color: #94a3b8; font-size: 12px; }
+
+#cv-add-leg { margin: 6px 0 14px; }
+
+/* opções e estratégias */
+.cv-options { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+.cv-options h4 { margin-top: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .5px; color: #475569; }
+.cv-opt { display: inline-flex; align-items: center; gap: 6px; margin: 4px 18px 4px 0; font-weight: 500; cursor: pointer; }
+.cv-hunt { background: #052e16; color: #bbf7d0; border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+.cv-hunt input { margin-right: 6px; }
+.cv-flex-days { width: 60px; display: inline-block; }
+
+.cv-controls-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.cv-controls-row .cv-field { min-width: 130px; }
+
+#cv-search-btn { font-size: 18px; font-weight: 700; padding: 12px 28px; border-radius: 10px; }
+
+/* modos */
+.cv-mode { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.cv-mode-demo { background: #fef3c7; color: #92400e; }
+.cv-mode-live { background: #dcfce7; color: #166534; }
+
+/* config API */
+.cv-api-box { margin-top: 10px; }
+.cv-api-box summary { cursor: pointer; font-weight: 600; color: var(--cv-primary); }
+.cv-api-inner { padding: 12px 0; }
+
+/* resultados */
+.cv-searching { color: #fff; font-size: 18px; padding: 20px 0; }
+.cv-results-top { color: #e2e8f0; margin-bottom: 12px; }
+.cv-legend { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+.cv-leg-block { margin-bottom: 26px; }
+.cv-leg-head { display: flex; align-items: baseline; justify-content: space-between; color: #fff; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.15); padding-bottom: 6px; }
+.cv-leg-head h3 { margin: 0; font-weight: 700; }
+.cv-leg-head small { color: #94a3b8; font-weight: 400; }
+.cv-count { color: #94a3b8; font-size: 13px; }
+.cv-savings { background: #052e16; color: #bbf7d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; }
+
+.cv-cards { display: flex; flex-direction: column; gap: 10px; }
+.cv-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.16); }
+.cv-card-best { outline: 3px solid var(--cv-accent); }
+.cv-card-main { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; gap: 14px; }
+.cv-card-left { flex: 1; min-width: 0; }
+.cv-route { font-size: 20px; font-weight: 700; margin: 4px 0; }
+.cv-arrow { color: #94a3b8; }
+.cv-meta { color: #64748b; font-size: 13px; }
+.cv-badges { margin-bottom: 4px; }
+.cv-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 5px; text-transform: uppercase; letter-spacing: .3px; }
+.cv-b-direto { background: #dbeafe; color: #1e40af; }
+.cv-b-conexao { background: #e0e7ff; color: #3730a3; }
+.cv-b-hidden { background: #fee2e2; color: #991b1b; }
+.cv-b-self { background: #fef9c3; color: #854d0e; }
+.cv-b-split { background: #f3e8ff; color: #6b21a8; }
+.cv-b-flex { background: #ccfbf1; color: #115e59; }
+.cv-b-nonstop { background: #dcfce7; color: #166534; }
+.cv-b-stops { background: #f1f5f9; color: #475569; }
+.cv-b-best { background: var(--cv-accent); color: #fff; }
+
+.cv-tags { margin-top: 6px; }
+.cv-tag { display: inline-block; font-size: 11px; background: #f1f5f9; color: #475569; padding: 1px 7px; border-radius: 10px; margin-right: 4px; }
+
+.cv-card-right { text-align: right; white-space: nowrap; }
+.cv-price { font-size: 24px; font-weight: 800; color: #0f172a; }
+.cv-perpax { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+
+.cv-card-detail { background: #f8fafc; padding: 12px 18px; border-top: 1px solid #e2e8f0; }
+.cv-seg { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+.cv-seg:last-of-type { border-bottom: none; }
+.cv-seg-route { font-weight: 700; }
+.cv-seg-carrier { color: #475569; }
+.cv-seg-dur { color: #94a3b8; }
+.cv-warn { background: #fff7ed; color: #9a3412; border-left: 3px solid #f97316; padding: 6px 10px; margin-top: 8px; font-size: 13px; border-radius: 4px; }
+
+.cv-grandtotal { background: #0b6efd; color: #fff; border-radius: 12px; padding: 16px 20px; font-size: 18px; margin-top: 10px; }
+
+.cv-disclaimer { color: #94a3b8; font-size: 12px; margin-top: 30px; line-height: 1.6; }
+.cv-disclaimer a { color: #7dd3fc; }
+
+@media (max-width: 768px) {
+  .cv-card-main { flex-direction: column; align-items: stretch; }
+  .cv-card-right { text-align: left; }
+  .cv-swap-col { display: none; }
+}
